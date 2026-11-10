@@ -5,10 +5,13 @@ import { Cormorant_Garamond, Poppins } from "next/font/google";
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500"] });
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500"],
-  style: ["italic"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
 });
 
+// Textos de la portada: si cambia el nombre de la marca, se edita solo acá.
+const NOMBRE = "Axel's Magic Garden";
+const BAJADA = "Comunidad · Ciencia · Naturaleza";
 const LEMA = "Desde la tierra hasta lo más alto del Bienestar";
 const DESCRIPCION =
   "Promovemos el acceso responsable a la medicina natural mediante comunidad, evidencia científica y trazabilidad.";
@@ -23,35 +26,61 @@ const DESKTOP_RATIO = 1717 / 916;
 const MOBILE_RATIO = 720 / 1560;
 
 type Medidas = {
+  nombreTop: string;
+  nombreSize: string;
+  bajadaTop: string;
+  bajadaSize: string;
   lemaTop: string;
   lemaSize: string;
   botonTop: string;
   descTop: string;
   descSize: string;
-  descMaxWidth: string;
+  descWidth: string;
 };
 
 const ESCRITORIO: Medidas = {
+  nombreTop: "43.5%",
+  nombreSize: "3.1cqw",
+  bajadaTop: "53.5%",
+  bajadaSize: "clamp(10px, 0.95cqw, 17px)",
   lemaTop: "63.5%",
   lemaSize: "clamp(18px, 2.1cqw, 38px)",
   botonTop: "73.5%",
   descTop: "82.5%",
   descSize: "clamp(12px, 1.15cqw, 20px)",
-  descMaxWidth: "36cqw",
+  descWidth: "36cqw",
 };
 
 const CELULAR: Medidas = {
+  nombreTop: "32.8%",
+  nombreSize: "6.4cqw",
+  bajadaTop: "38.9%",
+  bajadaSize: "clamp(9px, 2.4cqw, 15px)",
   lemaTop: "45.5%",
-  lemaSize: "clamp(18px, 5.2cqw, 32px)",
+  lemaSize: "clamp(15px, 4.6cqw, 30px)",
   botonTop: "55.5%",
   descTop: "63%",
   descSize: "clamp(13px, 3.6cqw, 20px)",
-  descMaxWidth: "84cqw",
+  descWidth: "84cqw",
 };
 
 function Contenido({ m }: { m: Medidas }) {
   return (
     <>
+      <p
+        style={{ top: m.nombreTop, fontSize: m.nombreSize }}
+        className={`${cormorant.className} absolute left-0 right-0 whitespace-nowrap text-center font-semibold uppercase leading-none tracking-[0.08em] text-[#2E3A26]`}
+      >
+        {NOMBRE}
+      </p>
+
+      <p
+        style={{ top: m.bajadaTop, fontSize: m.bajadaSize }}
+        className={`${poppins.className} absolute left-0 right-0 text-center uppercase tracking-[0.25em] text-[#2E3A26]`}
+      >
+        {BAJADA}
+      </p>
+
       <h1
         style={{ top: m.lemaTop, fontSize: m.lemaSize }}
         className={`${cormorant.className} absolute left-0 right-0 px-4 text-center italic leading-snug text-[#8B5E34]`}
@@ -72,7 +101,7 @@ function Contenido({ m }: { m: Medidas }) {
       </Link>
 
       <p
-        style={{ top: m.descTop, fontSize: m.descSize, width: m.descMaxWidth }}
+        style={{ top: m.descTop, fontSize: m.descSize, width: m.descWidth }}
         className={`${poppins.className} absolute left-1/2 -translate-x-1/2 text-center leading-relaxed text-[#2E3A26]`}
       >
         {DESCRIPCION}
@@ -84,8 +113,7 @@ function Contenido({ m }: { m: Medidas }) {
 export default function Home() {
   return (
     <main className="flex h-dvh items-center justify-center overflow-hidden bg-[#EAE1D0]">
-      {/* Pantallas horizontales (computador, tablet acostada):
-          la imagen cubre toda la pantalla y se recortan solo los bordes */}
+      {/* Pantallas horizontales (computador, tablet acostada) */}
       <div
         className="relative hidden shrink-0 landscape:block"
         style={{
@@ -95,8 +123,8 @@ export default function Home() {
         }}
       >
         <Image
-          src="/altamente-inicio.webp"
-          alt="Altamente: comunidad, ciencia y naturaleza"
+          src="/axels-inicio-escritorio.webp"
+          alt=""
           fill
           priority
           sizes="100vw"
@@ -105,8 +133,7 @@ export default function Home() {
         <Contenido m={ESCRITORIO} />
       </div>
 
-      {/* Pantallas verticales (celular, tablet parada):
-          también cubre toda la pantalla */}
+      {/* Pantallas verticales (celular, tablet parada) */}
       <div
         className="relative block shrink-0 landscape:hidden"
         style={{
@@ -116,8 +143,8 @@ export default function Home() {
         }}
       >
         <Image
-                      src="/altamente-inicio-movil-v2.webp"
-          alt="Altamente: comunidad, ciencia y naturaleza"
+          src="/axels-inicio-movil.webp"
+          alt=""
           fill
           priority
           sizes="100vw"

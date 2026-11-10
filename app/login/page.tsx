@@ -7,7 +7,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/catalogo";
+  const nextParam = searchParams.get("next");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,7 +20,7 @@ function LoginForm() {
     setCargando(true);
 
     const supabase = createSupabaseBrowserClient();
-    const { error: errorLogin } = await supabase.auth.signInWithPassword({
+    const { data, error: errorLogin } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
@@ -31,7 +31,11 @@ function LoginForm() {
       return;
     }
 
-    router.push(next);
+    // Admin → panel; socio → catálogo (o la página que quería ver)
+    const esAdmin = data.user?.app_metadata?.role === "admin";
+    const destino = nextParam || (esAdmin ? "/admin/dashboard" : "/catalogo");
+
+    router.push(destino);
     router.refresh();
   }
 
@@ -40,7 +44,7 @@ function LoginForm() {
       <div className="flex justify-center mb-8">
         <img
           src="/icon-512.png"
-          alt="Altamente"
+          alt="Logo"
           width={96}
           height={96}
           className="rounded-2xl"
