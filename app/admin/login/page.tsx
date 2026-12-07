@@ -41,7 +41,7 @@ function LoginForm() {
             <div className="flex justify-center mb-8">
         <img
           src="/icon-512.png"
-          alt="Altamente"
+          alt="Axel's Magic Garden"
           width={96}
           height={96}
           className="rounded-2xl"

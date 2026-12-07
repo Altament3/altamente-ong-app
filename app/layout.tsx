@@ -6,7 +6,7 @@ import AvisosBanner from "@/components/AvisosBanner";
 import OcultarEnInicio from "@/components/OcultarEnInicio";
 
 export const metadata: Metadata = {
-  title: "Catálogo",
+  title: "Axel's Magic Garden",
   description:
     "Extractos, aceites, materia vegetal, cremas y comestibles naturales",
   manifest: "/manifest.json",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Altamente",
+    title: "Magic Garden",
   },
   icons: {
     icon: [{ url: "/favicon-32.png", sizes: "32x32", type: "image/png" }],
