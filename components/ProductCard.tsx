@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Producto, TIPO_PRODUCTO_LABELS } from "@/types/catalogo";
+import { imagenDeProducto } from "@/lib/imagen-producto";
 
 export default function ProductCard({ producto }: { producto: Producto }) {
   return (
@@ -9,18 +10,12 @@ export default function ProductCard({ producto }: { producto: Producto }) {
       className="group block rounded-2xl border border-neutral-200 overflow-hidden hover:shadow-md transition-shadow bg-white"
     >
       <div className="relative w-full aspect-square bg-neutral-100">
-        {producto.imagen_url ? (
-          <Image
-            src={producto.imagen_url}
-            alt={producto.nombre}
-            fill
-            className="object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : (
-          <div className="flex items-center justify-center h-full text-neutral-400 text-sm">
-            Sin imagen
-          </div>
-        )}
+                <Image
+          src={imagenDeProducto(producto)}
+          alt={producto.nombre}
+          fill
+          className="object-cover group-hover:scale-105 transition-transform duration-300"
+        />
       </div>
 
       <div className="p-4 space-y-1">

@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { useCart } from "@/lib/cart-context";
 import { calcularPrecioUnitario } from "@/lib/precios";
 import { Producto, AtributosMateriaVegetal } from "@/types/catalogo";
+import { imagenDeProducto } from "@/lib/imagen-producto";
 
 export default function AddToCartButton({ producto }: { producto: Producto }) {
   const { agregarItem } = useCart();
@@ -37,7 +38,7 @@ export default function AddToCartButton({ producto }: { producto: Producto }) {
         producto_id: producto.id,
         nombre: producto.nombre,
         slug: producto.slug,
-        imagen_url: producto.imagen_url,
+               imagen_url: imagenDeProducto(producto),
         precio_base: producto.precio ?? 0,
         precios_cantidad: producto.precios_cantidad,
         tipo_producto: producto.tipo_producto,

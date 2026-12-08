@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
 import { calcularPrecioUnitario } from "@/lib/precios";
 import { calcularCostoEnvio, ZonaEnvio } from "@/lib/envio";
+import { imagenDeProducto } from "@/lib/imagen-producto";
 
 const ZONAS: { valor: ZonaEnvio; label: string }[] = [
   { valor: "CABA", label: "CABA" },
@@ -68,14 +69,16 @@ export default function CarritoPage() {
             className="flex gap-4 items-center border-b border-neutral-100 pb-4"
           >
             <div className="relative w-16 h-16 rounded-lg bg-neutral-100 overflow-hidden flex-shrink-0">
-              {linea.imagen_url && (
-                <Image
-                  src={linea.imagen_url}
-                  alt={linea.nombre}
-                  fill
-                  className="object-cover"
-                />
-              )}
+                            <Image
+                src={imagenDeProducto({
+                  imagen_url: linea.imagen_url,
+                  tipo_producto: linea.tipo_producto,
+                  categorias: { slug: linea.categoria_slug },
+                })}
+                alt={linea.nombre}
+                fill
+                className="object-cover"
+              />
             </div>
 
             <div className="flex-1">

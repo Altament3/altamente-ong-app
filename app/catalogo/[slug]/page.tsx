@@ -4,7 +4,7 @@ import { obtenerProductoPorSlug } from "@/lib/productos";
 import { obtenerAtributosDisplay } from "@/lib/atributos-display";
 import { TIPO_PRODUCTO_LABELS } from "@/types/catalogo";
 import AddToCartButton from "@/components/AddToCartButton";
-
+import { imagenDeProducto } from "@/lib/imagen-producto";
 export const revalidate = 60;
 
 export default async function ProductoPage({
@@ -24,18 +24,12 @@ export default async function ProductoPage({
   return (
     <main className="max-w-4xl mx-auto px-4 py-10 grid md:grid-cols-2 gap-10">
       <div className="relative w-full aspect-square rounded-2xl bg-neutral-100 overflow-hidden">
-        {producto.imagen_url ? (
-          <Image
-            src={producto.imagen_url}
-            alt={producto.nombre}
-            fill
-            className="object-cover"
-          />
-        ) : (
-          <div className="flex items-center justify-center h-full text-neutral-400">
-            Sin imagen
-          </div>
-        )}
+                <Image
+          src={imagenDeProducto(producto)}
+          alt={producto.nombre}
+          fill
+          className="object-cover"
+        />
       </div>
 
       <div>
