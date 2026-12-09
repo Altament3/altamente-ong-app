@@ -37,7 +37,7 @@ export async function middleware(request: NextRequest) {
     pathname === "/" ||
     pathname === "/login" ||
     pathname.startsWith("/admin") || // /admin ya tiene su propio control de acceso
-    pathname === "/manifest.json" ||
+        pathname.startsWith("/api/cron") || // tiene su propia clave (CRON_SECRET)pathname === "/manifest.json" ||
     pathname.startsWith("/icon-") ||
     pathname.startsWith("/apple-touch-icon") ||
     pathname.startsWith("/favicon");
