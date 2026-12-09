@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { calcularPrecioUnitario } from "@/lib/precios";
-import { calcularCostoEnvio, ZonaEnvio } from "@/lib/envio";
+import { calcularCostoEnvio, descuentoEnvioGBA, envioACotizar, ZonaEnvio } from "@/lib/envio";
 import { enviarNotificacionTelegram } from "@/lib/telegram";
-import { enviarEmailConfirmacion, enviarEmailNotificacionAdmin } from "@/lib/email";
 
 interface ItemRecibido {
   producto_id: string;
@@ -127,7 +126,10 @@ export async function POST(req: NextRequest) {
       };
     });
 
+    // En GBA el envío no se cobra en la web: se cotiza con el mensajero (envioCosto = 0)
     const envioCosto = calcularCostoEnvio(itemsParaEnvio, zonaEnvio);
+    const aCotizar = envioACotizar(zonaEnvio);
+    const descuentoGBA = aCotizar ? descuentoEnvioGBA(itemsParaEnvio) : null;
     const totalPedido = total + envioCosto;
 
     const { data: pedido, error: errPedido } = await supabaseAdmin
@@ -174,46 +176,28 @@ export async function POST(req: NextRequest) {
         .eq("id", producto.id);
     }
 
-    await Promise.allSettled([
-      enviarNotificacionTelegram({
-        pedidoId: pedido.id,
-        nombreCliente: cliente.nombre.trim(),
-        telefono: cliente.telefono.trim(),
-        email: cliente.email?.trim() || null,
-        direccion: cliente.direccion?.trim() || null,
-        zonaEnvio,
-        items: itemsParaInsertar,
-        subtotalProductos: total,
-        envioCosto,
-        total: totalPedido,
-      }),
-      enviarEmailNotificacionAdmin({
-        pedidoId: pedido.id,
-        nombreCliente: cliente.nombre.trim(),
-        telefono: cliente.telefono.trim(),
-        email: cliente.email?.trim() || null,
-        direccion: cliente.direccion?.trim() || null,
-        zonaEnvio,
-        items: itemsParaInsertar,
-        subtotalProductos: total,
-        envioCosto,
-        total: totalPedido,
-      }),
-      cliente.email?.trim()
-        ? enviarEmailConfirmacion({
-            email: cliente.email.trim(),
-            nombreCliente: cliente.nombre.trim(),
-            pedidoId: pedido.id,
-            items: itemsParaInsertar,
-            subtotalProductos: total,
-            envioCosto,
-            total: totalPedido,
-            zonaEnvio,
-          })
-        : Promise.resolve(),
-    ]);
+    // Aviso por Telegram (los emails de confirmación se desactivaron a pedido de Nachi:
+    // el cliente ve la confirmación en pantalla y el pedido queda en el panel)
+    await enviarNotificacionTelegram({
+      pedidoId: pedido.id,
+      nombreCliente: cliente.nombre.trim(),
+      telefono: cliente.telefono.trim(),
+      email: cliente.email?.trim() || null,
+      direccion: cliente.direccion?.trim() || null,
+      zonaEnvio,
+      items: itemsParaInsertar,
+      subtotalProductos: total,
+      envioCosto,
+      total: totalPedido,
+      envioACotizar: aCotizar,
+      descuentoGBA,
+    });
 
-    return NextResponse.json({ pedido_id: pedido.id, total: totalPedido });
+    return NextResponse.json({
+      pedido_id: pedido.id,
+      total: totalPedido,
+      envio_a_cotizar: aCotizar,
+    });
   } catch (err) {
     console.error("Error creando pedido:", err);
     return NextResponse.json({ error: "Error interno" }, { status: 500 });

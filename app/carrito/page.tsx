@@ -69,7 +69,7 @@ export default function CarritoPage() {
             className="flex gap-4 items-center border-b border-neutral-100 pb-4"
           >
             <div className="relative w-16 h-16 rounded-lg bg-neutral-100 overflow-hidden flex-shrink-0">
-                            <Image
+              <Image
                 src={imagenDeProducto({
                   imagen_url: linea.imagen_url,
                   tipo_producto: linea.tipo_producto,
@@ -153,12 +153,24 @@ export default function CarritoPage() {
       <div className="flex justify-between items-center mt-3">
         <p className="text-neutral-500">Envío</p>
         <p className="font-medium text-neutral-900">
-          {costoEnvio === 0 ? "Gratis 🎊" : `$${costoEnvio.toLocaleString("es-AR")}`}
+          {zona === "GBA"
+            ? "A confirmar"
+            : costoEnvio === 0
+              ? "Gratis 🎊"
+              : `$${costoEnvio.toLocaleString("es-AR")}`}
         </p>
       </div>
+      {zona === "GBA" && (
+        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">
+          🛵 El envío a GBA se cotiza según la dirección. No está incluido en el
+          total: te confirmamos el valor a la brevedad por Telegram.
+        </p>
+      )}
 
       <div className="flex justify-between items-center mt-2 pt-3 border-t border-neutral-200">
-        <p className="font-semibold text-neutral-900">Total</p>
+        <p className="font-semibold text-neutral-900">
+          {zona === "GBA" ? "Total (sin envío)" : "Total"}
+        </p>
         <p className="text-xl font-bold text-neutral-900">
           ${total.toLocaleString("es-AR")}
         </p>

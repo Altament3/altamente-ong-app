@@ -1,5 +1,31 @@
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import CambiarEstadoSelect from "./CambiarEstadoSelect";
+import EliminarPedidoButton from "./EliminarPedidoButton";
+
+// Argentina está siempre en UTC-3 (sin horario de verano)
+const OFFSET_AR_MS = 3 * 60 * 60 * 1000;
+
+const enHoraAR = (iso: string) => new Date(new Date(iso).getTime() - OFFSET_AR_MS);
+
+// "2026-12-09"
+const claveDia = (iso: string) => enHoraAR(iso).toISOString().slice(0, 10);
+
+// "14:32"
+const hora = (iso: string) => enHoraAR(iso).toISOString().slice(11, 16);
+
+// "Miércoles 9 de diciembre de 2026"
+function tituloDia(clave: string) {
+  const texto = new Intl.DateTimeFormat("es-AR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${clave}T12:00:00Z`));
+  return texto.charAt(0).toUpperCase() + texto.slice(1).replace(",", "");
+}
+
+const pesos = (n: number) => `$${Math.round(n).toLocaleString("es-AR")}`;
 
 export default async function AdminPedidosPage() {
   const supabase = await createSupabaseServerClient();
@@ -8,69 +34,97 @@ export default async function AdminPedidosPage() {
     .select("*, pedido_items ( * )")
     .order("created_at", { ascending: false });
 
+  // Agrupar por día (en hora argentina), del más reciente al más viejo
+  const dias = new Map<string, any[]>();
+  for (const p of pedidos ?? []) {
+    const k = claveDia(p.created_at);
+    if (!dias.has(k)) dias.set(k, []);
+    dias.get(k)!.push(p);
+  }
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-neutral-900 mb-6">Pedidos</h1>
 
-      <div className="space-y-4">
-        {pedidos?.map((p: any) => (
-          <div
-            key={p.id}
-            className="border border-neutral-200 rounded-xl p-4"
-          >
-            <div className="flex justify-between items-start gap-4">
-              <div>
-                <p className="font-medium text-neutral-900">
-                  {p.nombre_cliente} · {p.telefono}
-                </p>
-                {p.email && (
-                  <p className="text-sm text-neutral-500">{p.email}</p>
-                )}
+      {dias.size === 0 && <p className="text-neutral-500">Todavía no hay pedidos.</p>}
+
+      <div className="space-y-10">
+        {[...dias.entries()].map(([clave, delDia]) => {
+          const activos = delDia.filter((p) => p.estado !== "cancelado");
+          const totalDia = activos.reduce((s, p) => s + (Number(p.total) || 0), 0);
+          return (
+            <section key={clave}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 pb-2 mb-4">
+                <h2 className="text-lg font-semibold text-neutral-900">{tituloDia(clave)}</h2>
                 <p className="text-sm text-neutral-500">
-                  {new Date(p.created_at).toLocaleString("es-AR")}
+                  {delDia.length} {delDia.length === 1 ? "pedido" : "pedidos"} · {pesos(totalDia)}
+                  {activos.length < delDia.length && (
+                    <span className="text-neutral-400">
+                      {" "}
+                      ({delDia.length - activos.length} cancelado
+                      {delDia.length - activos.length > 1 ? "s" : ""})
+                    </span>
+                  )}
                 </p>
-                {p.direccion && (
-                  <p className="text-sm text-neutral-500">
-                    {p.direccion} (
-                    {p.zona_envio === "retiro_en_persona"
-                      ? "Retiro en persona"
-                      : p.zona_envio}
-                    )
-                  </p>
-                )}
               </div>
-              <div className="text-right flex-shrink-0">
-                <p className="font-semibold text-neutral-900">
-                  ${Number(p.total).toLocaleString("es-AR")}
-                </p>
-                <div className="mt-1">
-                  <CambiarEstadoSelect pedidoId={p.id} estadoActual={p.estado} />
-                </div>
+
+              <div className="space-y-4">
+                {delDia.map((p: any) => (
+                  <div key={p.id} className="border border-neutral-200 rounded-xl p-4">
+                    <div className="flex justify-between items-start gap-4">
+                      <div>
+                        <p className="font-medium text-neutral-900">
+                          <span className="inline-block mr-2 text-xs font-semibold text-neutral-500 bg-neutral-100 rounded px-1.5 py-0.5 tabular-nums">
+                            {hora(p.created_at)}
+                          </span>
+                          {p.nombre_cliente} · {p.telefono}
+                        </p>
+                        {p.email && <p className="text-sm text-neutral-500">{p.email}</p>}
+                        <p className="text-sm text-neutral-500">
+                          {p.zona_envio === "retiro_en_persona"
+                            ? "Retiro en persona"
+                            : `${p.direccion ?? "Sin dirección"} (${p.zona_envio})`}
+                        </p>
+                        {p.zona_envio === "GBA" && (
+                          <p className="text-xs text-amber-700 mt-1">⚠️ Envío GBA a cotizar</p>
+                        )}
+                      </div>
+                      <div className="text-right flex-shrink-0">
+                        <p className="font-semibold text-neutral-900">
+                          {pesos(Number(p.total) || 0)}
+                        </p>
+                        <div className="mt-1">
+                          <CambiarEstadoSelect pedidoId={p.id} estadoActual={p.estado} />
+                        </div>
+                        <div className="mt-2">
+                          <EliminarPedidoButton
+                            pedidoId={p.id}
+                            nombreCliente={p.nombre_cliente ?? "este cliente"}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 text-sm text-neutral-600 divide-y divide-neutral-100 border-t border-neutral-100 pt-2">
+                      {(p.pedido_items ?? []).map((item: any) => (
+                        <div key={item.id} className="flex justify-between py-1">
+                          <span>
+                            {item.nombre_producto} × {item.cantidad}
+                          </span>
+                          <span>{pesos(Number(item.subtotal) || 0)}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {p.notas && (
+                      <p className="text-sm text-neutral-500 mt-2 italic">Notas: {p.notas}</p>
+                    )}
+                  </div>
+                ))}
               </div>
-            </div>
-
-            <div className="mt-3 text-sm text-neutral-600 divide-y divide-neutral-100 border-t border-neutral-100 pt-2">
-              {p.pedido_items.map((item: any) => (
-                <div key={item.id} className="flex justify-between py-1">
-                  <span>
-                    {item.nombre_producto} × {item.cantidad}
-                  </span>
-                  <span>${Number(item.subtotal).toLocaleString("es-AR")}</span>
-                </div>
-              ))}
-            </div>
-
-            {p.notas && (
-              <p className="text-sm text-neutral-500 mt-2 italic">
-                Notas: {p.notas}
-              </p>
-            )}
-          </div>
-        ))}
-
-        {(!pedidos || pedidos.length === 0) && (
-          <p className="text-neutral-500">Todavía no hay pedidos.</p>
-        )}
+            </section>
+          );
+        })}
       </div>
     </div>
   );

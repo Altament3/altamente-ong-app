@@ -24,6 +24,12 @@ function filasItemsHtml(items: ItemEmail[]) {
     .join("");
 }
 
+// Texto de la línea de envío: en GBA se cotiza aparte y no se cobra en la web
+function textoEnvio(envioCosto: number, envioACotizar?: boolean) {
+  if (envioACotizar) return "A confirmar";
+  return envioCosto === 0 ? "Gratis 🎊" : `$${envioCosto.toLocaleString("es-AR")}`;
+}
+
 function zonaEnvioLabel(zonaEnvio: string) {
   return zonaEnvio === "retiro_en_persona" ? "Retiro en persona" : zonaEnvio;
 }
@@ -40,6 +46,8 @@ interface DatosEmailCliente {
   envioCosto: number;
   total: number;
   zonaEnvio: string;
+  /** true en GBA: el envío se cotiza aparte */
+  envioACotizar?: boolean;
 }
 
 /**
@@ -63,20 +71,21 @@ export async function enviarEmailConfirmacion(datos: DatosEmailCliente) {
         0,
         8
       )}</strong>. En breve nos contactamos para coordinar la entrega.</p>
+      ${
+        datos.envioACotizar
+          ? `<p style="color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 12px;">🛵 El envío a GBA se cotiza según la dirección y no está incluido en el total. Te confirmamos el valor a la brevedad por Telegram.</p>`
+          : ""
+      }
       <table style="width:100%; border-collapse: collapse; margin-top: 16px; font-size: 14px;">
         ${filasItemsHtml(datos.items)}
         <tr>
           <td style="padding:8px 0; color:#666; border-top:1px solid #eee;">Envío (${zonaLabel})</td>
           <td style="padding:8px 0; text-align:right; color:#666; border-top:1px solid #eee;">
-            ${
-              datos.envioCosto === 0
-                ? "Gratis 🎊"
-                : `$${datos.envioCosto.toLocaleString("es-AR")}`
-            }
+            ${textoEnvio(datos.envioCosto, datos.envioACotizar)}
           </td>
         </tr>
         <tr>
-          <td style="padding:8px 0; font-weight:bold;">Total</td>
+          <td style="padding:8px 0; font-weight:bold;">${datos.envioACotizar ? "Total (sin envío)" : "Total"}</td>
           <td style="padding:8px 0; text-align:right; font-weight:bold;">$${datos.total.toLocaleString(
             "es-AR"
           )}</td>
@@ -87,7 +96,7 @@ export async function enviarEmailConfirmacion(datos: DatosEmailCliente) {
 
   try {
     const { error } = await resend.emails.send({
-      from: `Axel's Magic Garden  <${process.env.EMAIL_FROM || "onboarding@resend.dev"}>`,
+      from: `Axel's Magic Garden <${process.env.EMAIL_FROM || "onboarding@resend.dev"}>`,
       to: datos.email,
       subject: `Pedido confirmado #${datos.pedidoId.slice(0, 8)}`,
       html,
@@ -115,6 +124,8 @@ interface DatosEmailAdmin {
   subtotalProductos: number;
   envioCosto: number;
   total: number;
+  envioACotizar?: boolean;
+  descuentoGBA?: { monto: number; motivo: string } | null;
 }
 
 /**
@@ -144,20 +155,25 @@ export async function enviarEmailNotificacionAdmin(datos: DatosEmailAdmin) {
       </p>
       ${datos.direccion ? `<p style="margin:4px 0; color:#555;">📍 ${datos.direccion}</p>` : ""}
       <p style="margin:4px 0; color:#555;">🚚 Envío: ${zonaLabel}</p>
+      ${
+        datos.envioACotizar
+          ? `<p style="margin:8px 0; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 12px;">⚠️ <strong>Cotizar envío con el mensajero.</strong><br>${
+              datos.descuentoGBA
+                ? `🎁 Descuento que le corresponde: −$${datos.descuentoGBA.monto.toLocaleString("es-AR")} (${datos.descuentoGBA.motivo})`
+                : "Sin descuento de envío (no llega a 5 g de flor)"
+            }</p>`
+          : ""
+      }
       <table style="width:100%; border-collapse: collapse; margin-top: 16px; font-size: 14px;">
         ${filasItemsHtml(datos.items)}
         <tr>
           <td style="padding:8px 0; color:#666; border-top:1px solid #eee;">Envío</td>
           <td style="padding:8px 0; text-align:right; color:#666; border-top:1px solid #eee;">
-            ${
-              datos.envioCosto === 0
-                ? "Gratis 🎊"
-                : `$${datos.envioCosto.toLocaleString("es-AR")}`
-            }
+            ${textoEnvio(datos.envioCosto, datos.envioACotizar)}
           </td>
         </tr>
         <tr>
-          <td style="padding:8px 0; font-weight:bold;">Total</td>
+          <td style="padding:8px 0; font-weight:bold;">${datos.envioACotizar ? "Total (sin envío)" : "Total"}</td>
           <td style="padding:8px 0; text-align:right; font-weight:bold;">$${datos.total.toLocaleString(
             "es-AR"
           )}</td>

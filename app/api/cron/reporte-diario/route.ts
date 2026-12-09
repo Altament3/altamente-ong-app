@@ -210,6 +210,8 @@ export async function GET(request: Request) {
       let pago = monto(total);
       if (hongos > 0) pago += ` / ${monto(hongos)} ${PALABRA_HONGOS}`;
       if (esTransferencia(p.notas)) pago += " T";
+      // En GBA el envío no está incluido: se cotiza con el mensajero
+      if (p.zona_envio === "GBA") pago += " + envío GBA a cotizar";
 
       return `${nombre}: ${direccion}.${telefono ? ` ${telefono}` : ""}${
         nota ? ` (${nota})` : ""

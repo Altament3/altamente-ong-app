@@ -161,9 +161,9 @@ export default function CheckoutPage() {
               className="w-full mt-1 border border-neutral-200 rounded-lg px-3 py-2"
             />
             {zona === "GBA" && (
-              <p className="text-xs text-neutral-400 mt-1">
-                El costo de envío a GBA puede variar según la dirección
-                exacta; te confirmamos el valor final por WhatsApp.
+              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">
+                🛵 El envío a GBA se cotiza según la dirección. No está incluido en
+                el total: te confirmamos el valor a la brevedad por Telegram.
               </p>
             )}
           </div>
@@ -186,13 +186,15 @@ export default function CheckoutPage() {
           <div className="flex justify-between text-neutral-500">
             <span>Envío ({ZONAS.find((z) => z.valor === zona)?.label})</span>
             <span>
-              {costoEnvio === 0
-                ? "Gratis 🎊"
-                : `$${costoEnvio.toLocaleString("es-AR")}`}
+              {zona === "GBA"
+                ? "A confirmar"
+                : costoEnvio === 0
+                  ? "Gratis 🎊"
+                  : `$${costoEnvio.toLocaleString("es-AR")}`}
             </span>
           </div>
           <div className="flex justify-between font-semibold text-neutral-900 text-base pt-1">
-            <span>Total</span>
+            <span>{zona === "GBA" ? "Total (sin envío)" : "Total"}</span>
             <span>${total.toLocaleString("es-AR")}</span>
           </div>
         </div>
