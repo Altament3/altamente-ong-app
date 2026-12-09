@@ -85,6 +85,13 @@ export default async function AdminPedidosPage() {
                             ? "Retiro en persona"
                             : `${p.direccion ?? "Sin dirección"} (${p.zona_envio})`}
                         </p>
+                        <p className="text-sm text-neutral-500">
+                          {p.medio_pago === "transferencia"
+                            ? `🏦 Transferencia${p.alias_transferencia ? ` → ${p.alias_transferencia}` : ""}`
+                            : p.medio_pago === "efectivo"
+                              ? "💵 Efectivo"
+                              : "Pago: sin dato"}
+                        </p>
                         {p.zona_envio === "GBA" && (
                           <p className="text-xs text-amber-700 mt-1">⚠️ Envío GBA a cotizar</p>
                         )}

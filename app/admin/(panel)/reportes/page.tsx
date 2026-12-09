@@ -26,14 +26,17 @@ type Pedido = {
   email: string | null;
   telefono: string | null;
   notas: string | null;
+  medio_pago: string | null;
   pedido_items: Item[] | null;
 };
 
 type MedioPago = "Efectivo" | "Transferencia" | "Mixto" | "Sin dato";
 
-// Todavía no hay una columna de medio de pago: se deduce de las notas.
-function medioDePago(notas: string | null): MedioPago {
-  const t = (notas ?? "").toLowerCase();
+// Usa el medio de pago elegido en el checkout; en pedidos viejos, lo deduce de las notas.
+function medioDePago(p: { medio_pago: string | null; notas: string | null }): MedioPago {
+  if (p.medio_pago === "efectivo") return "Efectivo";
+  if (p.medio_pago === "transferencia") return "Transferencia";
+  const t = (p.notas ?? "").toLowerCase();
   const efectivo = t.includes("efectivo");
   const transf = t.includes("transf");
   if (efectivo && transf) return "Mixto";
@@ -126,7 +129,7 @@ async function traerPedidos() {
     const { data, error } = await supabase
       .from("pedidos")
       .select(
-        "id, created_at, total, estado, nombre_cliente, email, telefono, notas, pedido_items ( producto_id, nombre_producto, cantidad, subtotal )"
+        "id, created_at, total, estado, nombre_cliente, email, telefono, notas, medio_pago, pedido_items ( producto_id, nombre_producto, cantidad, subtotal )"
       )
       .neq("estado", "cancelado")
       .order("created_at", { ascending: true })
@@ -281,7 +284,7 @@ export default async function ReportesPage({
   // Medios de pago
   const medios = new Map<MedioPago, { pedidos: number; monto: number }>();
   for (const p of pedidosMes) {
-    const m = medioDePago(p.notas);
+    const m = medioDePago(p);
     const r = medios.get(m) ?? { pedidos: 0, monto: 0 };
     r.pedidos += 1;
     r.monto += Number(p.total) || 0;
@@ -512,7 +515,7 @@ export default async function ReportesPage({
               })}
           </div>
           <p className="text-xs text-neutral-400 mb-8">
-            Se toma de lo que dicen las notas de cada pedido.
+            Se toma de la forma de pago elegida al comprar (en pedidos viejos, de las notas).
           </p>
 
           {/* Productos */}

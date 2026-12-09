@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { calcularPrecioUnitario } from "@/lib/precios";
 import { calcularCostoEnvio, descuentoEnvioGBA, envioACotizar, ZonaEnvio } from "@/lib/envio";
 import { enviarNotificacionTelegram } from "@/lib/telegram";
+import { elegirCuentaTransferencia } from "@/lib/transferencia";
 
 interface ItemRecibido {
   producto_id: string;
@@ -23,10 +24,17 @@ export async function POST(req: NextRequest) {
     const cliente = body.cliente as ClienteRecibido;
     const items = body.items as ItemRecibido[];
     const zonaEnvio = body.zona_envio as ZonaEnvio;
+    const medioPago = body.medio_pago as string;
 
     if (!["CABA", "GBA", "retiro_en_persona"].includes(zonaEnvio)) {
       return NextResponse.json(
         { error: "Zona de envío inválida" },
+        { status: 400 }
+      );
+    }
+    if (!["efectivo", "transferencia"].includes(medioPago)) {
+      return NextResponse.json(
+        { error: "Elegí cómo vas a pagar: efectivo o transferencia" },
         { status: 400 }
       );
     }
@@ -132,6 +140,9 @@ export async function POST(req: NextRequest) {
     const descuentoGBA = aCotizar ? descuentoEnvioGBA(itemsParaEnvio) : null;
     const totalPedido = total + envioCosto;
 
+    // Si paga por transferencia, le toca la cuenta que sigue en el turno
+    const cuenta = medioPago === "transferencia" ? await elegirCuentaTransferencia() : null;
+
     const { data: pedido, error: errPedido } = await supabaseAdmin
       .from("pedidos")
       .insert({
@@ -141,6 +152,8 @@ export async function POST(req: NextRequest) {
         direccion: cliente.direccion?.trim() || null,
         notas: cliente.notas?.trim() || null,
         zona_envio: zonaEnvio,
+        medio_pago: medioPago,
+        alias_transferencia: cuenta?.alias ?? null,
         subtotal_productos: total,
         envio_costo: envioCosto,
         total: totalPedido,
@@ -185,6 +198,8 @@ export async function POST(req: NextRequest) {
       email: cliente.email?.trim() || null,
       direccion: cliente.direccion?.trim() || null,
       zonaEnvio,
+      medioPago,
+      aliasTransferencia: cuenta?.alias ?? null,
       items: itemsParaInsertar,
       subtotalProductos: total,
       envioCosto,

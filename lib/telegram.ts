@@ -11,6 +11,10 @@ interface DatosNotificacion {
   email?: string | null;
   direccion?: string | null;
   zonaEnvio: string;
+  /** "efectivo" o "transferencia" */
+  medioPago?: string | null;
+  /** Alias que le tocó si paga por transferencia */
+  aliasTransferencia?: string | null;
   items: ItemNotificacion[];
   subtotalProductos: number;
   envioCosto: number;
@@ -79,6 +83,11 @@ export async function enviarNotificacionTelegram(datos: DatosNotificacion) {
     datos.email ? `✉️ ${esc(datos.email)}` : null,
     datos.direccion ? `📍 ${esc(datos.direccion)}` : null,
     ...lineasEnvio,
+    datos.medioPago === "transferencia"
+      ? `🏦 Pago: Transferencia → ${esc(datos.aliasTransferencia ?? "alias sin asignar")}`
+      : datos.medioPago === "efectivo"
+        ? "💵 Pago: Efectivo"
+        : null,
     "",
     lineasItems,
     "",

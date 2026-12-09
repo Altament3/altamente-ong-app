@@ -17,6 +17,7 @@ export default function CheckoutPage() {
   const router = useRouter();
 
   const [zona, setZona] = useState<ZonaEnvio>("CABA");
+  const [medioPago, setMedioPago] = useState<"efectivo" | "transferencia" | null>(null);
   const [form, setForm] = useState({
     nombre: "",
     telefono: "",
@@ -51,6 +52,11 @@ export default function CheckoutPage() {
     e.preventDefault();
     setError(null);
 
+    if (!medioPago) {
+      setError("Elegí cómo vas a pagar: efectivo o transferencia");
+      return;
+    }
+
     if (zona !== "retiro_en_persona" && !form.direccion.trim()) {
       setError("La dirección es obligatoria para envíos a domicilio");
       return;
@@ -65,6 +71,7 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           cliente: form,
           zona_envio: zona,
+          medio_pago: medioPago,
           items: items.map((i) => ({
             producto_id: i.producto_id,
             cantidad: i.cantidad,
@@ -119,6 +126,36 @@ export default function CheckoutPage() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="mb-6">
+        <p className="text-sm text-neutral-600 mb-2">Forma de pago *</p>
+        <div className="flex gap-2">
+          {(
+            [
+              { valor: "efectivo", label: "💵 Efectivo" },
+              { valor: "transferencia", label: "🏦 Transferencia" },
+            ] as const
+          ).map((m) => (
+            <button
+              key={m.valor}
+              type="button"
+              onClick={() => setMedioPago(m.valor)}
+              className={`flex-1 text-sm py-2 rounded-lg border ${
+                medioPago === m.valor
+                  ? "bg-emerald-600 text-white border-emerald-600"
+                  : "border-neutral-200 text-neutral-600"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+        {medioPago === "transferencia" && (
+          <p className="text-xs text-neutral-500 mt-2">
+            Al confirmar el pedido te mostramos los datos para transferir.
+          </p>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">

@@ -1,5 +1,9 @@
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { cuentaPorAlias } from "@/lib/transferencia";
+import CopiarTexto from "@/components/CopiarTexto";
+
+const pesos = (n: number) => `$${Math.round(n).toLocaleString("es-AR")}`;
 
 export default async function ConfirmacionPedidoPage({
   params,
@@ -17,21 +21,56 @@ export default async function ConfirmacionPedidoPage({
     notFound();
   }
 
+  const esGBA = pedido.zona_envio === "GBA";
+  const total = Number(pedido.total) || 0;
+  const cuenta =
+    pedido.medio_pago === "transferencia" ? cuentaPorAlias(pedido.alias_transferencia) : null;
+
   return (
     <main className="max-w-lg mx-auto px-4 py-16 text-center">
       <div className="text-emerald-600 text-4xl mb-4">✓</div>
-      <h1 className="text-2xl font-bold text-neutral-900">
-        ¡Pedido confirmado!
-      </h1>
+      <h1 className="text-2xl font-bold text-neutral-900">¡Pedido confirmado!</h1>
       <p className="text-neutral-500 mt-1">
-        Gracias {pedido.nombre_cliente.split(" ")[0]}, en breve nos
-        contactamos para coordinar la entrega.
+        Gracias {pedido.nombre_cliente.split(" ")[0]}, en breve nos contactamos para coordinar la
+        entrega.
       </p>
 
-      <div className="mt-8 text-left border border-neutral-200 rounded-2xl p-5 space-y-3">
-        <p className="text-sm text-neutral-400">
-          Pedido #{pedido.id.slice(0, 8)}
+      {/* Datos para transferir */}
+      {cuenta && (
+        <div className="mt-8 text-left border-2 border-emerald-600 rounded-2xl p-5 bg-emerald-50/40">
+          <p className="font-semibold text-neutral-900">🏦 Datos para transferir</p>
+          <p className="text-sm text-neutral-600 mt-1">
+            Transferí <strong className="text-neutral-900">{pesos(total)}</strong>
+            {esGBA ? " (el envío a GBA se suma cuando te lo confirmemos)" : ""} a:
+          </p>
+
+          <div className="mt-4 flex items-center justify-between gap-3 bg-white border border-neutral-200 rounded-xl px-4 py-3">
+            <div>
+              <p className="text-xs text-neutral-500">Alias</p>
+              <p className="text-lg font-bold text-neutral-900 tracking-wide break-all">
+                {cuenta.alias}
+              </p>
+            </div>
+            <CopiarTexto texto={cuenta.alias} etiqueta="Copiar alias" />
+          </div>
+          <p className="text-sm text-neutral-600 mt-3">
+            <span className="text-neutral-500">Titular:</span> {cuenta.titular}
+          </p>
+
+          <p className="text-xs text-neutral-500 mt-4">
+            Cuando hagas la transferencia, mandanos el comprobante por Telegram.
+          </p>
+        </div>
+      )}
+
+      {pedido.medio_pago === "efectivo" && (
+        <p className="mt-8 text-sm text-neutral-600 border border-neutral-200 rounded-2xl p-4">
+          💵 Pagás en <strong>efectivo</strong> al recibir tu pedido.
         </p>
+      )}
+
+      <div className="mt-8 text-left border border-neutral-200 rounded-2xl p-5 space-y-3">
+        <p className="text-sm text-neutral-400">Pedido #{pedido.id.slice(0, 8)}</p>
 
         <div className="divide-y divide-neutral-100">
           {pedido.pedido_items.map((item: any) => (
@@ -39,33 +78,34 @@ export default async function ConfirmacionPedidoPage({
               <span>
                 {item.nombre_producto} × {item.cantidad}
               </span>
-              <span className="font-medium">
-                ${Number(item.subtotal).toLocaleString("es-AR")}
-              </span>
+              <span className="font-medium">{pesos(Number(item.subtotal) || 0)}</span>
             </div>
           ))}
           <div className="flex justify-between py-2 text-sm text-neutral-500">
             <span>
               Envío (
-              {pedido.zona_envio === "retiro_en_persona"
-                ? "Retiro en persona"
-                : pedido.zona_envio}
-              )
+              {pedido.zona_envio === "retiro_en_persona" ? "Retiro en persona" : pedido.zona_envio})
             </span>
             <span>
-              {Number(pedido.envio_costo) === 0
-                ? "Gratis 🎊"
-                : `$${Number(pedido.envio_costo).toLocaleString("es-AR")}`}
+              {esGBA
+                ? "A confirmar"
+                : Number(pedido.envio_costo) === 0
+                  ? "Gratis 🎊"
+                  : pesos(Number(pedido.envio_costo))}
             </span>
           </div>
         </div>
 
         <div className="flex justify-between items-center pt-3 border-t border-neutral-200">
-          <span className="font-semibold text-neutral-900">Total</span>
-          <span className="text-xl font-bold text-neutral-900">
-            ${Number(pedido.total).toLocaleString("es-AR")}
-          </span>
+          <span className="font-semibold text-neutral-900">{esGBA ? "Total (sin envío)" : "Total"}</span>
+          <span className="text-xl font-bold text-neutral-900">{pesos(total)}</span>
         </div>
+        {esGBA && (
+          <p className="text-xs text-amber-700">
+            🛵 El envío a GBA se cotiza según la dirección: te confirmamos el valor a la brevedad por
+            Telegram.
+          </p>
+        )}
       </div>
 
       <div className="mt-6 text-left text-sm text-neutral-500 space-y-1">
@@ -85,6 +125,14 @@ export default async function ConfirmacionPedidoPage({
             <strong>Dirección:</strong> {pedido.direccion}
           </p>
         )}
+        <p>
+          <strong>Pago:</strong>{" "}
+          {pedido.medio_pago === "transferencia"
+            ? "Transferencia"
+            : pedido.medio_pago === "efectivo"
+              ? "Efectivo"
+              : "—"}
+        </p>
       </div>
     </main>
   );

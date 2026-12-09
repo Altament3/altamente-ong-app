@@ -36,6 +36,7 @@ type Pedido = {
   direccion: string | null;
   zona_envio: string | null;
   notas: string | null;
+  medio_pago: string | null;
   pedido_items: Item[] | null;
 };
 type InfoProducto = {
@@ -65,8 +66,10 @@ function limpiarNota(notas: string | null) {
     .trim();
 }
 
-function esTransferencia(notas: string | null) {
-  return (notas ?? "").toLowerCase().includes("transf");
+// Usa el medio de pago elegido en el checkout; en pedidos viejos, lo deduce de las notas
+function esTransferencia(p: { medio_pago: string | null; notas: string | null }) {
+  if (p.medio_pago) return p.medio_pago === "transferencia";
+  return (p.notas ?? "").toLowerCase().includes("transf");
 }
 
 async function enviarTelegram(token: string, chatId: string, texto: string) {
@@ -131,7 +134,7 @@ export async function GET(request: Request) {
   const { data, error } = await supabaseAdmin
     .from("pedidos")
     .select(
-      "id, created_at, total, nombre_cliente, telefono, direccion, zona_envio, notas, pedido_items ( producto_id, nombre_producto, cantidad, subtotal )"
+      "id, created_at, total, nombre_cliente, telefono, direccion, zona_envio, notas, medio_pago, pedido_items ( producto_id, nombre_producto, cantidad, subtotal )"
     )
     .neq("estado", "cancelado")
     .gte("created_at", desde.toISOString())
@@ -209,7 +212,7 @@ export async function GET(request: Request) {
 
       let pago = monto(total);
       if (hongos > 0) pago += ` / ${monto(hongos)} ${PALABRA_HONGOS}`;
-      if (esTransferencia(p.notas)) pago += " T";
+      if (esTransferencia(p)) pago += " T";
       // En GBA el envío no está incluido: se cotiza con el mensajero
       if (p.zona_envio === "GBA") pago += " + envío GBA a cotizar";
 
