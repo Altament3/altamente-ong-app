@@ -47,9 +47,9 @@ export default async function ProductoPage({
           {producto.nombre}
         </h1>
 
-        {producto.descripcion_larga && (
-          <p className="text-neutral-600 mt-4 leading-relaxed">
-            {producto.descripcion_larga}
+                {(producto.descripcion_larga || producto.descripcion_corta) && (
+          <p className="text-neutral-600 mt-4 leading-relaxed whitespace-pre-line">
+            {producto.descripcion_larga || producto.descripcion_corta}
           </p>
         )}
 
