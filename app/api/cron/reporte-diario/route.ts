@@ -52,6 +52,19 @@ function monto(n: number) {
   return r % 1000 === 0 ? `${r / 1000}k` : r.toLocaleString("es-AR");
 }
 
+// Limpia la nota para la lista de envíos: saca etiquetas entre corchetes
+// ("[Importado de Excel - Agosto 2026]") y el medio de pago, que ya se ve con la T.
+function limpiarNota(notas: string | null) {
+  return (notas ?? "")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/(medio de )?pago\s*:?\s*(en\s+)?(efectivo|transferencia|transf\.?)/gi, " ")
+    .replace(/\b(efectivo|transferencia)\b/gi, " ")
+    .replace(/\s*[,;.\-–]\s*(?=[,;.\-–]|$)/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s,;.\-–]+|[\s,;.\-–]+$/g, "")
+    .trim();
+}
+
 function esTransferencia(notas: string | null) {
   return (notas ?? "").toLowerCase().includes("transf");
 }
@@ -170,7 +183,7 @@ export async function GET(request: Request) {
           ? "Retiro en persona"
           : p.direccion?.trim() || "Sin dirección";
       const telefono = p.telefono?.trim();
-      const nota = p.notas?.trim();
+      const nota = limpiarNota(p.notas);
 
       const total = Number(p.total) || 0;
       const hongos = (p.pedido_items ?? [])
@@ -198,6 +211,7 @@ export async function GET(request: Request) {
     // 5. Mensaje 2: pedidos para armar
     const lineasArmado = pedidos.map((p) => {
       const nombre = p.nombre_cliente?.trim() || "Sin nombre";
+      // Cada ítem va por separado aunque se repita el producto (van en bolsas distintas)
       const items = (p.pedido_items ?? []).map(textoItem).join(" + ");
       return `${nombre}: ${items || "(sin productos)"}`;
     });
