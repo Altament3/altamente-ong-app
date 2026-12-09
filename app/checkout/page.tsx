@@ -9,7 +9,7 @@ import { calcularCostoEnvio, ZonaEnvio } from "@/lib/envio";
 const ZONAS: { valor: ZonaEnvio; label: string }[] = [
   { valor: "CABA", label: "CABA" },
   { valor: "GBA", label: "GBA" },
-  { valor: "retiro_en_persona", label: "Retiro en persona" },
+  // "Retiro en persona" se sacó: solo envíos a domicilio
 ];
 
 export default function CheckoutPage() {

@@ -26,7 +26,8 @@ export async function POST(req: NextRequest) {
     const zonaEnvio = body.zona_envio as ZonaEnvio;
     const medioPago = body.medio_pago as string;
 
-    if (!["CABA", "GBA", "retiro_en_persona"].includes(zonaEnvio)) {
+    // Solo envíos a domicilio (el retiro en persona se sacó)
+    if (!["CABA", "GBA"].includes(zonaEnvio)) {
       return NextResponse.json(
         { error: "Zona de envío inválida" },
         { status: 400 }
