@@ -84,14 +84,31 @@ async function enviarTelegram(token: string, chatId: string, texto: string) {
 
 export async function GET(request: Request) {
   // 1. Seguridad: solo cron-job.org (o quien tenga la clave) puede ejecutarlo
-  const secreto = process.env.CRON_SECRET;
+  // .trim() ignora espacios o saltos de línea invisibles que se cuelan al pegar
+  const secreto = process.env.CRON_SECRET?.trim();
   const url = new URL(request.url);
-  const autorizado =
-    !!secreto &&
-    (request.headers.get("authorization") === `Bearer ${secreto}` ||
-      url.searchParams.get("clave") === secreto);
-  if (!autorizado) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!secreto) {
+    return NextResponse.json(
+      { error: "No autorizado", motivo: "El servidor no tiene CRON_SECRET cargada" },
+      { status: 401 }
+    );
+  }
+  const recibida = (
+    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+    url.searchParams.get("clave") ??
+    ""
+  ).trim();
+  if (recibida !== secreto) {
+    return NextResponse.json(
+      {
+        error: "No autorizado",
+        motivo: recibida ? "La clave no coincide con CRON_SECRET" : "No se envió ninguna clave",
+        // Solo los largos, nunca las claves, para poder comparar sin exponerlas
+        largo_recibida: recibida.length,
+        largo_servidor: secreto.length,
+      },
+      { status: 401 }
+    );
   }
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
