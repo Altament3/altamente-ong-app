@@ -37,6 +37,7 @@ type Pedido = {
   zona_envio: string | null;
   notas: string | null;
   medio_pago: string | null;
+  envio_cotizado: number | null;
   pedido_items: Item[] | null;
 };
 type InfoProducto = {
@@ -134,7 +135,7 @@ export async function GET(request: Request) {
   const { data, error } = await supabaseAdmin
     .from("pedidos")
     .select(
-      "id, created_at, total, nombre_cliente, telefono, direccion, zona_envio, notas, medio_pago, pedido_items ( producto_id, nombre_producto, cantidad, subtotal )"
+      "id, created_at, total, nombre_cliente, telefono, direccion, zona_envio, notas, medio_pago, envio_cotizado, pedido_items ( producto_id, nombre_producto, cantidad, subtotal )"
     )
     .neq("estado", "cancelado")
     .gte("created_at", desde.toISOString())
@@ -214,7 +215,7 @@ export async function GET(request: Request) {
       if (hongos > 0) pago += ` / ${monto(hongos)} ${PALABRA_HONGOS}`;
       if (esTransferencia(p)) pago += " T";
       // En GBA el envío no está incluido: se cotiza con el mensajero
-      if (p.zona_envio === "GBA") pago += " + envío GBA a cotizar";
+      if (p.zona_envio === "GBA" && p.envio_cotizado == null) pago += " + envío GBA a cotizar";
 
       return `${nombre}: ${direccion}.${telefono ? ` ${telefono}` : ""}${
         nota ? ` (${nota})` : ""

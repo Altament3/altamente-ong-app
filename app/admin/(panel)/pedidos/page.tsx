@@ -1,6 +1,10 @@
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import CambiarEstadoSelect from "./CambiarEstadoSelect";
 import EliminarPedidoButton from "./EliminarPedidoButton";
+import EnvioGBA from "./EnvioGBA";
+import { itemsParaEnvioDePedidos } from "./actions";
+import { descuentoEnvioGBA } from "@/lib/envio";
+import { cuentaPorAlias } from "@/lib/transferencia";
 
 // Argentina está siempre en UTC-3 (sin horario de verano)
 const OFFSET_AR_MS = 3 * 60 * 60 * 1000;
@@ -33,6 +37,10 @@ export default async function AdminPedidosPage() {
     .from("pedidos")
     .select("*, pedido_items ( * )")
     .order("created_at", { ascending: false });
+
+  // Descuento de envío que le corresponde a cada pedido de GBA
+  const idsGBA = (pedidos ?? []).filter((p: any) => p.zona_envio === "GBA").map((p: any) => p.id);
+  const itemsEnvio = await itemsParaEnvioDePedidos(idsGBA);
 
   // Agrupar por día (en hora argentina), del más reciente al más viejo
   const dias = new Map<string, any[]>();
@@ -79,6 +87,16 @@ export default async function AdminPedidosPage() {
                           </span>
                           {p.nombre_cliente} · {p.telefono}
                         </p>
+                        {p.telegram_usuario && (
+                          <a
+                            href={`https://t.me/${p.telegram_usuario}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-sky-700 hover:underline"
+                          >
+                            💬 @{p.telegram_usuario}
+                          </a>
+                        )}
                         {p.email && <p className="text-sm text-neutral-500">{p.email}</p>}
                         <p className="text-sm text-neutral-500">
                           {p.zona_envio === "retiro_en_persona"
@@ -92,7 +110,7 @@ export default async function AdminPedidosPage() {
                               ? "💵 Efectivo"
                               : "Pago: sin dato"}
                         </p>
-                        {p.zona_envio === "GBA" && (
+                        {p.zona_envio === "GBA" && p.envio_cotizado == null && (
                           <p className="text-xs text-amber-700 mt-1">⚠️ Envío GBA a cotizar</p>
                         )}
                       </div>
@@ -125,6 +143,23 @@ export default async function AdminPedidosPage() {
 
                     {p.notas && (
                       <p className="text-sm text-neutral-500 mt-2 italic">Notas: {p.notas}</p>
+                    )}
+
+                    {p.zona_envio === "GBA" && (
+                      <EnvioGBA
+                        pedidoId={p.id}
+                        nombre={p.nombre_cliente ?? ""}
+                        direccion={p.direccion}
+                        telefono={p.telefono ?? ""}
+                        telegramUsuario={p.telegram_usuario}
+                        subtotal={Number(p.subtotal_productos ?? p.total) || 0}
+                        descuento={descuentoEnvioGBA(itemsEnvio.get(p.id) ?? [])}
+                        envioCotizado={p.envio_cotizado == null ? null : Number(p.envio_cotizado)}
+                        envioCosto={Number(p.envio_costo) || 0}
+                        medioPago={p.medio_pago}
+                        alias={p.alias_transferencia}
+                        titular={cuentaPorAlias(p.alias_transferencia)?.titular ?? null}
+                      />
                     )}
                   </div>
                 ))}

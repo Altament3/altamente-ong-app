@@ -21,6 +21,7 @@ export default function CheckoutPage() {
   const [form, setForm] = useState({
     nombre: "",
     telefono: "",
+    telegram: "",
     email: "",
     direccion: "",
     notas: "",
@@ -176,6 +177,26 @@ export default function CheckoutPage() {
             onChange={(e) => setForm({ ...form, telefono: e.target.value })}
             className="w-full mt-1 border border-neutral-200 rounded-lg px-3 py-2"
           />
+        </div>
+        <div>
+          <label className="text-sm text-neutral-600">Usuario de Telegram *</label>
+          <div className="flex items-center mt-1 border border-neutral-200 rounded-lg overflow-hidden">
+            <span className="px-3 py-2 bg-neutral-50 text-neutral-500 border-r border-neutral-200">@</span>
+            <input
+              required
+              value={form.telegram}
+              onChange={(e) =>
+                setForm({ ...form, telegram: e.target.value.replace(/^@+/, "").replace(/\s/g, "") })
+              }
+              placeholder="tu_usuario"
+              autoCapitalize="none"
+              autoCorrect="off"
+              className="flex-1 px-3 py-2 outline-none"
+            />
+          </div>
+          <p className="text-xs text-neutral-400 mt-1">
+            Por ahí te escribimos para coordinar la entrega. Lo encontrás en Telegram → Ajustes.
+          </p>
         </div>
         <div>
           <label className="text-sm text-neutral-600">Email</label>

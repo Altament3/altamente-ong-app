@@ -21,7 +21,8 @@ export default async function ConfirmacionPedidoPage({
     notFound();
   }
 
-  const esGBA = pedido.zona_envio === "GBA";
+  // GBA "a confirmar" hasta que se carga la cotización del mensajero
+  const esGBA = pedido.zona_envio === "GBA" && pedido.envio_cotizado == null;
   const total = Number(pedido.total) || 0;
   const cuenta =
     pedido.medio_pago === "transferencia" ? cuentaPorAlias(pedido.alias_transferencia) : null;
@@ -115,6 +116,11 @@ export default async function ConfirmacionPedidoPage({
         <p>
           <strong>Teléfono:</strong> {pedido.telefono}
         </p>
+        {pedido.telegram_usuario && (
+          <p>
+            <strong>Telegram:</strong> @{pedido.telegram_usuario}
+          </p>
+        )}
         {pedido.email && (
           <p>
             <strong>Email:</strong> {pedido.email}

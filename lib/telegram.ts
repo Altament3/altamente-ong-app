@@ -8,6 +8,7 @@ interface DatosNotificacion {
   pedidoId: string;
   nombreCliente: string;
   telefono: string;
+  telegramUsuario?: string | null;
   email?: string | null;
   direccion?: string | null;
   zonaEnvio: string;
@@ -80,6 +81,7 @@ export async function enviarNotificacionTelegram(datos: DatosNotificacion) {
     "",
     `👤 ${esc(datos.nombreCliente)}`,
     `📞 ${esc(datos.telefono)}`,
+    datos.telegramUsuario ? `💬 @${esc(datos.telegramUsuario)}` : null,
     datos.email ? `✉️ ${esc(datos.email)}` : null,
     datos.direccion ? `📍 ${esc(datos.direccion)}` : null,
     ...lineasEnvio,

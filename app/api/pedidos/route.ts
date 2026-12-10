@@ -13,6 +13,7 @@ interface ItemRecibido {
 interface ClienteRecibido {
   nombre: string;
   telefono: string;
+  telegram?: string;
   email?: string;
   direccion?: string;
   notas?: string;
@@ -42,6 +43,17 @@ export async function POST(req: NextRequest) {
     if (!cliente?.nombre?.trim() || !cliente?.telefono?.trim()) {
       return NextResponse.json(
         { error: "Faltan datos del cliente (nombre y teléfono son obligatorios)" },
+        { status: 400 }
+      );
+    }
+    // Usuario de Telegram: se acepta con o sin @, o como link t.me/usuario
+    const telegramUsuario = (cliente?.telegram ?? "")
+      .trim()
+      .replace(/^https?:\/\/(www\.)?t\.me\//i, "")
+      .replace(/^@+/, "");
+    if (!/^[A-Za-z0-9_]{5,32}$/.test(telegramUsuario)) {
+      return NextResponse.json(
+        { error: "Revisá tu usuario de Telegram: 5 a 32 letras, números o guion bajo, sin espacios" },
         { status: 400 }
       );
     }
@@ -149,6 +161,7 @@ export async function POST(req: NextRequest) {
       .insert({
         nombre_cliente: cliente.nombre.trim(),
         telefono: cliente.telefono.trim(),
+        telegram_usuario: telegramUsuario,
         email: cliente.email?.trim() || null,
         direccion: cliente.direccion?.trim() || null,
         notas: cliente.notas?.trim() || null,
@@ -196,6 +209,7 @@ export async function POST(req: NextRequest) {
       pedidoId: pedido.id,
       nombreCliente: cliente.nombre.trim(),
       telefono: cliente.telefono.trim(),
+      telegramUsuario,
       email: cliente.email?.trim() || null,
       direccion: cliente.direccion?.trim() || null,
       zonaEnvio,
