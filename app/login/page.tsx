@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, FormEvent, Suspense } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 
@@ -42,13 +43,7 @@ function LoginForm() {
   return (
     <main className="max-w-sm mx-auto px-4 py-16">
       <div className="flex justify-center mb-8">
-        <img
-          src="/icon-512.png"
-          alt="Logo"
-          width={96}
-          height={96}
-          className="rounded-2xl"
-        />
+        <img src="/icon-512.png" alt="Logo" width={96} height={96} className="rounded-2xl" />
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -62,7 +57,12 @@ function LoginForm() {
           />
         </div>
         <div>
-          <label className="text-sm text-neutral-600">Contraseña</label>
+          <div className="flex items-baseline justify-between">
+            <label className="text-sm text-neutral-600">Contraseña</label>
+            <Link href="/recuperar" className="text-xs text-emerald-700 hover:text-emerald-900">
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </div>
           <input
             type="password"
             required

@@ -36,6 +36,8 @@ export async function middleware(request: NextRequest) {
     const esPublica =
     pathname === "/" ||
     pathname === "/login" ||
+        pathname === "/recuperar" ||
+    pathname === "/nueva-contrasena" ||
     pathname.startsWith("/admin") || // /admin ya tiene su propio control de acceso
         pathname.startsWith("/api/cron") || // tiene su propia clave (CRON_SECRET)pathname === "/manifest.json" ||
     pathname.startsWith("/icon-") ||
