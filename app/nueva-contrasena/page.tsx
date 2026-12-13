@@ -1,46 +1,20 @@
 "use client";
 
-import { useEffect, useState, FormEvent, Suspense } from "react";
+import { useState, FormEvent, Suspense } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
-
-type Estado = "verificando" | "listo" | "invalido";
+import { useSearchParams } from "next/navigation";
+import { fetchConLimite, MENSAJE_SIN_RESPUESTA } from "@/lib/fetch-con-limite";
 
 function NuevaContrasenaForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const [estado, setEstado] = useState<Estado>("verificando");
+  const tokenHash = searchParams.get("token_hash");
+  const code = searchParams.get("code");
+
   const [clave, setClave] = useState("");
   const [repetir, setRepetir] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // El enlace del email trae un código que se cambia por una sesión temporal
-  useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
-    const code = searchParams.get("code");
-    const tokenHash = searchParams.get("token_hash");
-
-    async function verificar() {
-      // Enlace con token_hash: funciona aunque se abra en otro navegador o dispositivo
-      if (tokenHash) {
-        const { error: err } = await supabase.auth.verifyOtp({
-          token_hash: tokenHash,
-          type: "recovery",
-        });
-        return setEstado(err ? "invalido" : "listo");
-      }
-      if (code) {
-        const { error: err } = await supabase.auth.exchangeCodeForSession(code);
-        if (!err) return setEstado("listo");
-      }
-      // Por si la sesión ya se creó sola al abrir el enlace
-      const { data } = await supabase.auth.getSession();
-      setEstado(data.session ? "listo" : "invalido");
-    }
-    verificar();
-  }, [searchParams]);
+  const [enlaceInvalido, setEnlaceInvalido] = useState(!tokenHash && !code);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -56,29 +30,27 @@ function NuevaContrasenaForm() {
     }
 
     setGuardando(true);
-    const supabase = createSupabaseBrowserClient();
-    const { data, error: err } = await supabase.auth.updateUser({ password: clave });
-    setGuardando(false);
-
-    if (err) {
-      setError(
-        err.message.toLowerCase().includes("different")
-          ? "La contraseña nueva tiene que ser distinta de la anterior."
-          : "No pudimos guardar la contraseña. Probá de nuevo o pedí otro enlace."
-      );
-      return;
+    try {
+      // Todo pasa por nuestro servidor (funciona con "Ocultar dirección IP" y datos móviles)
+      const res = await fetchConLimite("/api/auth/nueva-contrasena", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token_hash: tokenHash, code, password: clave }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setGuardando(false);
+        if (data.error === "enlace_invalido") return setEnlaceInvalido(true);
+        return setError(data.error || "No pudimos guardar la contraseña.");
+      }
+      window.location.href = data.esAdmin ? "/admin/dashboard" : "/catalogo";
+    } catch {
+      setGuardando(false);
+      setError(MENSAJE_SIN_RESPUESTA);
     }
-
-    const esAdmin = data.user?.app_metadata?.role === "admin";
-    router.push(esAdmin ? "/admin/dashboard" : "/catalogo");
-    router.refresh();
   }
 
-  if (estado === "verificando") {
-    return <p className="text-center text-neutral-500 mt-6">Verificando el enlace…</p>;
-  }
-
-  if (estado === "invalido") {
+  if (enlaceInvalido) {
     return (
       <div className="text-center mt-6 space-y-3">
         <p className="text-neutral-700">El enlace venció o ya se usó.</p>

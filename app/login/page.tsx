@@ -2,11 +2,10 @@
 
 import { useState, FormEvent, Suspense } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { useSearchParams } from "next/navigation";
+import { fetchConLimite, MENSAJE_SIN_RESPUESTA } from "@/lib/fetch-con-limite";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get("next");
 
@@ -20,24 +19,26 @@ function LoginForm() {
     setError(null);
     setCargando(true);
 
-    const supabase = createSupabaseBrowserClient();
-    const { data, error: errorLogin } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (errorLogin) {
-      setError("Email o contraseña incorrectos");
+    // El login pasa por nuestro servidor (funciona con "Ocultar dirección IP" y datos móviles)
+    try {
+      const res = await fetchConLimite("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Email o contraseña incorrectos");
+        setCargando(false);
+        return;
+      }
+      // Admin → panel; socio → catálogo (o la página que quería ver)
+      const destino = nextParam || (data.esAdmin ? "/admin/dashboard" : "/catalogo");
+      window.location.href = destino;
+    } catch {
+      setError(MENSAJE_SIN_RESPUESTA);
       setCargando(false);
-      return;
     }
-
-    // Admin → panel; socio → catálogo (o la página que quería ver)
-    const esAdmin = data.user?.app_metadata?.role === "admin";
-    const destino = nextParam || (esAdmin ? "/admin/dashboard" : "/catalogo");
-
-    router.push(destino);
-    router.refresh();
   }
 
   return (

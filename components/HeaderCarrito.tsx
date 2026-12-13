@@ -4,29 +4,36 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
-import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import CerrarSesionButton from "@/components/CerrarSesionButton";
 
 export default function HeaderCarrito() {
   const { totalItems } = useCart();
   const pathname = usePathname();
   const [esAdmin, setEsAdmin] = useState(false);
+  const [logueado, setLogueado] = useState(false);
 
+  // Pregunta a nuestro servidor si es admin (no habla directo con Supabase)
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
+    let activo = true;
+    fetch("/api/auth/yo")
+      .then((r) => r.json())
+      .then((d) => {
+        if (!activo) return;
+        setEsAdmin(!!d.esAdmin);
+        setLogueado(!!d.logueado);
+      })
+      .catch(() => {});
+    return () => {
+      activo = false;
+    };
+  }, [pathname]);
 
-    supabase.auth.getUser().then(({ data }) => {
-      setEsAdmin(data.user?.app_metadata?.role === "admin");
-    });
-
-    // Se actualiza solo si alguien inicia o cierra sesión
-    const { data: sub } = supabase.auth.onAuthStateChange((_evento, sesion) => {
-      setEsAdmin(sesion?.user?.app_metadata?.role === "admin");
-    });
-
-    return () => sub.subscription.unsubscribe();
-  }, []);
-
-  if (pathname === "/login" || pathname?.startsWith("/admin")) {
+  if (
+    pathname === "/login" ||
+    pathname === "/recuperar" ||
+    pathname === "/nueva-contrasena" ||
+    pathname?.startsWith("/admin")
+  ) {
     return null;
   }
 
@@ -53,6 +60,9 @@ export default function HeaderCarrito() {
               </span>
             )}
           </Link>
+          {logueado && (
+            <CerrarSesionButton className="text-sm text-neutral-400 hover:text-neutral-700" />
+          )}
         </div>
       </div>
     </header>

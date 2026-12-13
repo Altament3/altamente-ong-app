@@ -2,7 +2,7 @@
 
 import { useState, FormEvent } from "react";
 import Link from "next/link";
-import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { fetchConLimite, MENSAJE_SIN_RESPUESTA } from "@/lib/fetch-con-limite";
 
 export default function RecuperarPage() {
   const [email, setEmail] = useState("");
@@ -15,22 +15,23 @@ export default function RecuperarPage() {
     setError(null);
     setEnviando(true);
 
-    const supabase = createSupabaseBrowserClient();
-    const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/nueva-contrasena`,
-    });
-
-    setEnviando(false);
-    if (err) {
-      // Supabase limita cuántos emails se pueden pedir por hora
-      setError(
-        err.status === 429
-          ? "Pediste muchos enlaces seguidos. Esperá unos minutos y probá de nuevo."
-          : "No pudimos enviar el enlace. Revisá el email y probá de nuevo."
-      );
-      return;
+    try {
+      const res = await fetchConLimite("/api/auth/recuperar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      setEnviando(false);
+      if (!res.ok) {
+        setError(data.error || "No pudimos enviar el enlace. Probá de nuevo.");
+        return;
+      }
+      setEnviado(true);
+    } catch {
+      setEnviando(false);
+      setError(MENSAJE_SIN_RESPUESTA);
     }
-    setEnviado(true);
   }
 
   return (
