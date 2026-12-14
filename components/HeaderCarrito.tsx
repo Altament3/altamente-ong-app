@@ -6,12 +6,21 @@ import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import CerrarSesionButton from "@/components/CerrarSesionButton";
 import BotonTelegram from "@/components/BotonTelegram";
+import { avisoEntrega, type Aviso } from "@/lib/horario-entregas";
 
 export default function HeaderCarrito() {
   const { totalItems } = useCart();
   const pathname = usePathname();
   const [esAdmin, setEsAdmin] = useState(false);
   const [logueado, setLogueado] = useState(false);
+  const [aviso, setAviso] = useState<Aviso | null>(null);
+
+  // Aviso de entregas según el día y la hora (se actualiza cada minuto)
+  useEffect(() => {
+    setAviso(avisoEntrega());
+    const t = setInterval(() => setAviso(avisoEntrega()), 60_000);
+    return () => clearInterval(t);
+  }, []);
 
   // Pregunta a nuestro servidor si es admin (no habla directo con Supabase)
   useEffect(() => {
@@ -98,6 +107,15 @@ export default function HeaderCarrito() {
           )}
         </div>
       </div>
+      {aviso?.texto && (
+        <div
+          className={`text-center text-xs sm:text-sm px-4 py-2 ${
+            aviso.abierto ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"
+          }`}
+        >
+          🕒 {aviso.texto}
+        </div>
+      )}
     </header>
     </>
   );
