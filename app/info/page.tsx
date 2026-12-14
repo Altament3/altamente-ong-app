@@ -121,7 +121,7 @@ export default function InfoPage() {
         <p>
           <strong>Si pagás por transferencia</strong>, lo ideal es que nos mandes el comprobante
           antes de recibir. También podés transferir unos minutos después, pero en ese caso te
-          pedimos que nos mandes el comprobante apenas recibís el pedido.
+          pedimos que nos mandes el comprobante lo antes posible.
         </p>
       </Seccion>
 
@@ -151,6 +151,51 @@ export default function InfoPage() {
         <p>
           En <strong>Notas</strong> contanos para quién es (por ejemplo: &quot;pedido para mi mamá&quot;
           o &quot;para mi primo&quot;), así sabemos quién es y se lo entregamos sin problema.
+        </p>
+      </Seccion>
+
+      <Seccion id="app" titulo="Tené la web como app en tu celu">
+        <p>
+          <strong>iPhone (con Safari):</strong>
+        </p>
+        <ol className="list-decimal pl-5 space-y-1">
+          <li>
+            Abrí <strong>Safari</strong> y entrá a <strong>www.axelsmagicgarden.com.ar</strong>.
+          </li>
+          <li>
+            Tocá el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba).
+          </li>
+          <li>
+            Deslizá hacia abajo y tocá <strong>&quot;Agregar a pantalla de inicio&quot;</strong>.
+          </li>
+          <li>
+            Tocá <strong>Agregar</strong>.
+          </li>
+        </ol>
+        <p className="pt-2">
+          <strong>Android (con Chrome):</strong>
+        </p>
+        <ol className="list-decimal pl-5 space-y-1">
+          <li>
+            Abrí <strong>Chrome</strong> y entrá a <strong>www.axelsmagicgarden.com.ar</strong>.
+          </li>
+          <li>
+            Tocá los <strong>tres puntitos ⋮</strong> arriba a la derecha.
+          </li>
+          <li>
+            Tocá <strong>&quot;Agregar a la pantalla principal&quot;</strong> o{" "}
+            <strong>&quot;Instalar app&quot;</strong>.
+          </li>
+          <li>
+            Confirmá con <strong>Agregar</strong> o <strong>Instalar</strong>.
+          </li>
+        </ol>
+        <p className="pt-2">
+          Te queda el ícono de <strong>Magic Garden</strong> en el inicio y se abre como una app.
+        </p>
+        <p className="text-neutral-500">
+          Si abriste el link desde Instagram o WhatsApp, copialo y pegalo en Safari o Chrome: desde
+          esas apps no aparece la opción.
         </p>
       </Seccion>
 
