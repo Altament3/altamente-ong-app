@@ -109,7 +109,7 @@ export default function InfoPage() {
         </p>
         <p>
           <strong>Transferencia:</strong> al confirmar el pedido te mostramos el alias y el titular.
-          Mandanos el comprobante por Telegram apenas recibís el pedido.
+          Mandanos el comprobante por Telegram lo antes posible.
         </p>
       </Seccion>
 
