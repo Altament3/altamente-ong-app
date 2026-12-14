@@ -84,6 +84,11 @@ function LoginForm() {
       <p className="text-xs text-neutral-400 mt-6 text-center">
         ¿Todavía no sos socio/a? Contactanos para sumarte.
       </p>
+      <p className="text-xs text-neutral-400 mt-2 text-center">
+        <Link href="/info#no-carga" className="text-emerald-700">
+          ¿Problemas para entrar?
+        </Link>
+      </p>
     </main>
   );
 }

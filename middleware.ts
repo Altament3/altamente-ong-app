@@ -10,6 +10,7 @@ function esRutaPublica(pathname: string) {
     pathname === "/login" ||
     pathname === "/recuperar" ||
     pathname === "/nueva-contrasena" ||
+    pathname === "/info" || // información para socios (también sirve si no pueden entrar)
     pathname.startsWith("/admin") || // /admin tiene su propio control de acceso
     pathname.startsWith("/api/cron") || // tiene su propia clave (CRON_SECRET)
     pathname.startsWith("/api/auth") || // login, recuperar y contraseña nueva (sin sesión)

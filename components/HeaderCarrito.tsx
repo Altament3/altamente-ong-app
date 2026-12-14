@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import CerrarSesionButton from "@/components/CerrarSesionButton";
+import BotonTelegram from "@/components/BotonTelegram";
 
 export default function HeaderCarrito() {
   const { totalItems } = useCart();
@@ -37,13 +38,45 @@ export default function HeaderCarrito() {
     return null;
   }
 
+  // Barra de abajo "Finalizar compra": aparece cuando hay algo en el carrito,
+  // menos en las pantallas donde ya se está comprando
+  const mostrarBarra =
+    totalItems > 0 &&
+    pathname !== "/carrito" &&
+    pathname !== "/checkout" &&
+    !pathname?.startsWith("/pedido");
+
   return (
+    <>
+    <BotonTelegram arriba={mostrarBarra} />
+    {mostrarBarra && (
+      <>
+        {/* deja espacio abajo para que la barra no tape el final de la página */}
+        <style>{`body{padding-bottom:5.5rem}`}</style>
+        <div className="fixed bottom-0 inset-x-0 z-30 border-t border-neutral-200 bg-white/95 backdrop-blur">
+          <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <p className="text-sm text-neutral-700">
+              🛒 <strong>{totalItems}</strong> {totalItems === 1 ? "producto" : "productos"} en tu carrito
+            </p>
+            <Link
+              href="/carrito"
+              className="shrink-0 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium"
+            >
+              Finalizar compra →
+            </Link>
+          </div>
+        </div>
+      </>
+    )}
     <header className="border-b border-neutral-100 sticky top-0 bg-white/80 backdrop-blur z-10">
       <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link href="/catalogo" className="font-semibold text-neutral-900">
           Catálogo
         </Link>
         <div className="flex items-center gap-5">
+          <Link href="/info" className="text-sm text-neutral-600">
+            Info
+          </Link>
           {esAdmin && (
             <Link
               href="/admin/dashboard"
@@ -66,5 +99,6 @@ export default function HeaderCarrito() {
         </div>
       </div>
     </header>
+    </>
   );
 }
