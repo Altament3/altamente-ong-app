@@ -40,9 +40,22 @@ export default async function ConfirmacionPedidoPage({
       {cuenta && (
         <div className="mt-8 text-left border-2 border-emerald-600 rounded-2xl p-5 bg-emerald-50/40">
           <p className="font-semibold text-neutral-900">🏦 Datos para transferir</p>
-          <p className="text-sm text-neutral-600 mt-1">
-            Transferí <strong className="text-neutral-900">{pesos(total)}</strong>
-            {esGBA ? " (el envío a GBA se suma cuando te lo confirmemos)" : ""} a:
+          {esGBA ? (
+            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">
+              <strong>Todavía no transfieras.</strong> Primero te confirmamos por Telegram el valor
+              del envío y el <strong>total a transferir</strong>. Estos son los datos para cuando te
+              lo confirmemos:
+            </p>
+          ) : (
+            <p className="text-sm text-neutral-600 mt-1">
+              Transferí <strong className="text-neutral-900">{pesos(total)}</strong> a:
+            </p>
+          )}
+
+          <p className="text-sm font-medium text-emerald-900 bg-white/70 border border-emerald-200 rounded-lg px-3 py-2 mt-3">
+            📌 <strong>Copiá el alias o sacale una captura a esta pantalla</strong>: si salís de
+            acá, no vas a poder volver a verla.
+            {esGBA ? " Igual te lo pasamos por Telegram junto con el total." : ""}
           </p>
 
           <div className="mt-4 flex items-center justify-between gap-3 bg-white border border-neutral-200 rounded-xl px-4 py-3">
@@ -59,7 +72,7 @@ export default async function ConfirmacionPedidoPage({
           </p>
 
           <p className="text-xs text-neutral-500 mt-4">
-            Cuando hagas la transferencia, mandanos el comprobante por Telegram.
+            Cuando hagas la transferencia, mandanos el comprobante por Telegram lo antes posible.
           </p>
         </div>
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, FormEvent } from "react";
+import { useState, useMemo, useEffect, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { calcularPrecioUnitario } from "@/lib/precios";
@@ -26,6 +26,32 @@ export default function CheckoutPage() {
     direccion: "",
     notas: "",
   });
+  // Datos guardados de la socia: si están completos, se muestran en un resumen
+  const [datosGuardados, setDatosGuardados] = useState(false);
+  const [editandoDatos, setEditandoDatos] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/yo")
+      .then((r) => r.json())
+      .then((d) => {
+        const p = d.perfil;
+        if (!p) return;
+        setForm((f) => ({
+          ...f,
+          nombre: f.nombre || p.nombre || "",
+          telefono: f.telefono || p.telefono || "",
+          telegram: f.telegram || p.telegram || "",
+          email: f.email || p.email || "",
+        }));
+        if (p.nombre && p.telefono && /^[A-Za-z0-9_]{5,32}$/.test(p.telegram || "")) {
+          setDatosGuardados(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const mostrarResumen = datosGuardados && !editandoDatos;
+
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -160,6 +186,27 @@ export default function CheckoutPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {mostrarResumen ? (
+          <div className="border border-neutral-200 rounded-xl p-4 bg-neutral-50 text-sm">
+            <div className="flex justify-between items-start gap-3">
+              <div className="space-y-0.5">
+                <p className="text-xs text-neutral-500 mb-1">Tus datos</p>
+                <p className="font-medium text-neutral-900">{form.nombre}</p>
+                <p className="text-neutral-600">{form.telefono}</p>
+                <p className="text-neutral-600">@{form.telegram}</p>
+                {form.email && <p className="text-neutral-600">{form.email}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditandoDatos(true)}
+                className="text-emerald-700 text-sm font-medium"
+              >
+                Editar
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
         <div>
           <label className="text-sm text-neutral-600">Nombre completo *</label>
           <input
@@ -179,7 +226,7 @@ export default function CheckoutPage() {
           />
         </div>
         <div>
-          <label className="text-sm text-neutral-600">Usuario de Telegram *</label>
+          <label className="text-sm text-neutral-600">Tu usuario de Telegram *</label>
           <div className="flex items-center mt-1 border border-neutral-200 rounded-lg overflow-hidden">
             <span className="px-3 py-2 bg-neutral-50 text-neutral-500 border-r border-neutral-200">@</span>
             <input
@@ -207,6 +254,8 @@ export default function CheckoutPage() {
             className="w-full mt-1 border border-neutral-200 rounded-lg px-3 py-2"
           />
         </div>
+          </>
+        )}
         {zona !== "retiro_en_persona" && (
           <div>
             <label className="text-sm text-neutral-600">
@@ -231,7 +280,8 @@ export default function CheckoutPage() {
           <textarea
             value={form.notas}
             onChange={(e) => setForm({ ...form, notas: e.target.value })}
-            className="w-full mt-1 border border-neutral-200 rounded-lg px-3 py-2"
+            placeholder="Ej: es para mi mamá / timbre 3B / llegar después de las 20"
+            className="w-full mt-1 border border-neutral-200 rounded-lg px-3 py-2 placeholder:text-neutral-300"
             rows={3}
           />
         </div>

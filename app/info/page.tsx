@@ -145,12 +145,8 @@ export default function InfoPage() {
         </p>
         <p>
           Si querés hacerle un pedido a un familiar o amigo/a, <strong>hacelo desde tu sesión</strong>{" "}
-          pero completá los datos de envío (nombre, dirección y teléfono) <strong>con los de esa
-          persona</strong>.
-        </p>
-        <p>
-          En <strong>Notas</strong> contanos para quién es (por ejemplo: &quot;pedido para mi mamá&quot;
-          o &quot;para mi primo&quot;), así sabemos quién es y se lo entregamos sin problema.
+          y aclaralo en <strong>Notas</strong> (por ejemplo: &quot;es para mi mamá&quot; o &quot;para mi
+          primo&quot;), así sabemos quién lo recibe y se lo entregamos sin problema.
         </p>
       </Seccion>
 
